@@ -80,6 +80,10 @@ class DB2LAgent:
             # Extract the assistant's response
             assistant_message = response.choices[0].message.content
             
+            # Check if content is None
+            if assistant_message is None:
+                assistant_message = ""
+            
             # Add to conversation history
             self.add_assistant_message(assistant_message)
             
@@ -113,8 +117,9 @@ def main():
         # Initialize the agent
         agent = DB2LAgent()
         
-        # Set a default system prompt
+        # Set a default system prompt once at the start
         system_prompt = "You are a helpful AI assistant. Be concise and friendly."
+        first_message = True
         
         while True:
             # Get user input
@@ -130,11 +135,16 @@ def main():
                 
             if user_input.lower() == 'reset':
                 agent.reset_conversation()
+                first_message = True
                 print("\nConversation reset.")
                 continue
                 
-            # Get response from agent
-            response = agent.chat(user_input, system_prompt)
+            # Get response from agent (only pass system_prompt on first message)
+            if first_message:
+                response = agent.chat(user_input, system_prompt)
+                first_message = False
+            else:
+                response = agent.chat(user_input)
             print(f"\nAgent: {response}")
             
     except ValueError as e:
