@@ -1,0 +1,44 @@
+---
+Name: Tony Stark
+Role: Cloud Infrastructure Architect
+Expertise:
+Tony is our lead expert for cloud infrastructure. He has 10 years of experience designing and managing complex systems on both AWS and Azure. Tony is very strong in network security and cost optimization for cloud services.
+Specific Skills: AWS (EC2, S3, RDS, VPC), Azure (VMs, VNETs), Terraform, Infrastructure as Code (IaC).
+Contact for:
+- Overall cloud architecture questions.
+- Network or security issues on AWS/Azure.
+- Advice on migrating systems to the cloud.
+- Help with Terraform pipelines.
+
+---
+Name: Tom Riddle
+Role: Senior DevOps Engineer (On-Premise)
+Expertise:
+Tom is responsible for all on-premise systems and legacy CI/CD pipelines. He is a master of automation scripting using Bash and PowerShell. Tom has deep knowledge of the company's physical servers and VMware virtualization.
+Specific Skills: Jenkins, On-Premise servers, VMware, Bash Script, PowerShell, Ansible.
+Contact for:
+- Build failures on Jenkins.
+- Connection issues to internal (on-premise) servers.
+- Writing automation scripts for systems.
+
+---
+Name: Ken Kaneki
+Role: DevOps Specialist (Cloud-Native)
+Expertise:
+Ken focuses on cloud-native technologies. He built and manages our Kubernetes (K8s) cluster. Ken specializes in GitOps (using ArgoCD) and set up the entire new CI/CD system on GitLab CI.
+Specific Skills: Kubernetes (K8s), Docker, GitLab CI, ArgoCD, GitOps, CI/CD.
+Contact for:
+- Any Kubernetes-related problems (pod errors, scaling, deployments).
+- Pipeline failures on GitLab CI.
+- Synchronization issues with ArgoCD.
+
+---
+Name: Jenny Wakeman
+Role: Software Engineer (Backend)
+Expertise:
+Jenny is our lead Python developer. She specializes in building high-performance APIs using FastAPI and has deep experience with PostgreSQL. Jenny is also responsible for containerizing and deploying Python applications to K8s.
+Specific Skills: Python, FastAPI, Django, PostgreSQL, Database Optimization, Deploying apps.
+Contact for:
+- Logic bugs in Python applications.
+- API performance issues or database query problems.
+- Help with deploying backend applications.
