@@ -201,6 +201,9 @@ security issues.
 db2l-ai-agent/
 │
 ├── main.py                      # Entry point - runs the interactive agent
+├── api.py                       # FastAPI server for REST API
+├── test_api.py                  # API testing client
+├── setup.sh                     # Setup script for dependencies
 │
 ├── agent/
 │   ├── coordinator.py           # Agent orchestration & initialization
@@ -210,6 +213,9 @@ db2l-ai-agent/
 │   └── skills.txt               # Team expertise database (customizable)
 │
 ├── requirements.txt             # Python dependencies
+├── Dockerfile                   # Docker configuration
+├── docker-compose.yml          # Docker Compose setup
+├── API_DOCS.md                  # Detailed API documentation
 ├── .gitignore                   # Git ignore patterns
 └── README.md                    # This file
 ```
@@ -259,6 +265,83 @@ Modify the system prompt in `agent/coordinator.py`:
 ```python
 # In initialize_agent, the prompt is implicit but you can customize
 # by switching agent types or adding custom prompts
+```
+
+---
+
+## 🌐 API Usage
+
+### FastAPI REST API
+
+The agent can also be used as a REST API service using FastAPI:
+
+#### Starting the API Server
+
+```bash
+# Install additional dependencies
+pip install fastapi "uvicorn[standard]" requests
+
+# Run the API server
+python api.py
+```
+
+The API will be available at `http://localhost:8000`
+
+#### API Endpoints
+
+##### 1. **Query Agent** - `POST /query`
+Send a question to the AI agent:
+
+```bash
+curl -X POST "http://localhost:8000/query" \
+     -H "Content-Type: application/json" \
+     -d '{"message": "My Kubernetes pod keeps crashing, help!"}'
+```
+
+Response:
+```json
+{
+  "response": "For Kubernetes-related problems, I recommend contacting Ken Kaneki...",
+  "session_id": null,
+  "timestamp": "2024-10-31T10:30:00Z",
+  "processing_time_ms": 1250
+}
+```
+
+##### 2. **Health Check** - `GET /health`
+Check if the API is running:
+
+```bash
+curl http://localhost:8000/health
+```
+
+##### 3. **List Experts** - `GET /experts`
+Get available experts:
+
+```bash
+curl http://localhost:8000/experts
+```
+
+##### 4. **API Documentation** - `GET /docs`
+Interactive API documentation available at `http://localhost:8000/docs`
+
+#### API Testing
+
+Use the included test client:
+
+```bash
+python test_api.py
+```
+
+#### Docker Deployment
+
+```bash
+# Build and run with Docker Compose
+docker-compose up --build
+
+# Or build Docker image manually
+docker build -t db2l-ai-agent .
+docker run -p 8000:8000 db2l-ai-agent
 ```
 
 ---

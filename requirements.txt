@@ -4,3 +4,8 @@ langchain-core
 langchain-text-splitters
 faiss-cpu
 ollama
+
+# FastAPI dependencies
+fastapi
+uvicorn[standard]
+pydantic

@@ -5,12 +5,44 @@ from .tools import find_support_expert # Import công cụ từ file tools.py
 # --- Cấu hình ---
 AGENT_MODEL = "llama3" # Phải là mô hình thông minh (llama3, gemma:7b, etc.)
 
+def clean_agent_response(response_text):
+    """Clean up agent response to extract meaningful content"""
+    if not response_text:
+        return "I couldn't process your request properly. Please try again."
+    
+    # Look for Final Answer pattern
+    if "Final Answer:" in response_text:
+        return response_text.split("Final Answer:")[-1].strip()
+    
+    # Look for the last complete sentence that makes sense
+    lines = response_text.split('\n')
+    meaningful_lines = []
+    
+    for line in lines:
+        line = line.strip()
+        if line and not any(keyword in line.lower() for keyword in [
+            'thought:', 'action:', 'observation:', 'action input:', 'entering new'
+        ]):
+            # Skip lines that are clearly part of the reasoning process
+            if not line.startswith('---') and not line.startswith('>'):
+                meaningful_lines.append(line)
+    
+    if meaningful_lines:
+        return ' '.join(meaningful_lines)
+    
+    # If no meaningful content found, provide a fallback
+    return "I'm working on finding the right expert to help you with your request."
+
 def create_agent_executor():
     """Tạo ra Agent Executor hoàn chỉnh."""
     print("Initializing Agent Coordinator...")
     
     # 1. Khởi tạo LLM (Bộ não)
-    llm_agent = Ollama(model=AGENT_MODEL)
+    llm_agent = Ollama(
+        model=AGENT_MODEL, 
+        temperature=0.1,
+        timeout=30  # 30 second timeout per LLM call
+    )
 
     # 2. Danh sách công cụ
     tools = [find_support_expert]
@@ -20,8 +52,11 @@ def create_agent_executor():
         tools=tools,
         llm=llm_agent,
         agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
-        verbose=True,
-        handle_parsing_errors=True
+        verbose=False,  # Disable verbose to get cleaner output
+        handle_parsing_errors=True,
+        max_iterations=2,  # Limit to 2 iterations to prevent loops
+        early_stopping_method="generate",  # Stop early if possible
+        max_execution_time=60  # 60 second timeout for entire execution
     )
     
     print("🚀 Agent Coordinator is ready!")
