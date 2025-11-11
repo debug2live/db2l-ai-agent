@@ -3,9 +3,11 @@ langchain-community
 langchain-core
 langchain-text-splitters
 faiss-cpu
-ollama
+langchain-openai
 
 # FastAPI dependencies
 fastapi
 uvicorn[standard]
 pydantic
+requests
+pytest

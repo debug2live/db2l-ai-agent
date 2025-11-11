@@ -1,7 +1,7 @@
+import os
 from langchain_community.document_loaders import TextLoader
-from langchain_community.llms import Ollama
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_community.vectorstores import FAISS
-from langchain_community.embeddings import OllamaEmbeddings
 from langchain_text_splitters import CharacterTextSplitter
 from langchain_core.runnables import RunnableParallel, RunnablePassthrough
 from langchain_core.output_parsers import StrOutputParser
@@ -9,8 +9,9 @@ from langchain.tools import tool
 
 # --- Cấu hình ---
 KNOWLEDGE_FILE = "knowledge_base/skills.txt"
-EMBEDDING_MODEL = "llama3" # Dùng llama3 để nhúng (embedding)
-LLM_MODEL = "llama3"       # Dùng llama3 để RAG trả lời
+VLLM_API_BASE = os.getenv("VLLM_API_BASE")
+EMBEDDING_MODEL = os.getenv("VLLM_MODEL", "llama3")
+LLM_MODEL = os.getenv("VLLM_MODEL", "llama3")
 
 def create_rag_chain():
     """Tải, xử lý và tạo ra một chuỗi RAG có thể truy vấn."""
@@ -26,11 +27,24 @@ def create_rag_chain():
     
     # 3. Tạo Embeddings và Vector Store
     print(f"Creating vector store from {len(texts)} documents...")
-    embeddings = OllamaEmbeddings(model=EMBEDDING_MODEL)
+    if not VLLM_API_BASE:
+        raise ValueError("VLLM_API_BASE environment variable is not set for embeddings.")
+
+    embeddings = OpenAIEmbeddings(
+        openai_api_base=VLLM_API_BASE,
+        openai_api_key="EMPTY",
+        model=EMBEDDING_MODEL
+    )
     vectorstore = FAISS.from_documents(texts, embeddings)
     
     # 4. Tạo RAG Chain với LangChain 1.0+ pattern
-    llm_rag = Ollama(model=LLM_MODEL)
+    llm_rag = ChatOpenAI(
+        openai_api_base=VLLM_API_BASE,
+        openai_api_key="EMPTY",
+        model_name=LLM_MODEL,
+        temperature=0.1,
+        max_tokens=1024
+    )
     retriever = vectorstore.as_retriever()
     
     # Create a simple RAG chain using Runnables

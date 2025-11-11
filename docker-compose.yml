@@ -7,6 +7,8 @@ services:
       - "8000:8000"
     environment:
       - PYTHONPATH=/app
+      - VLLM_API_BASE=${VLLM_API_BASE}
+      - VLLM_MODEL=${VLLM_MODEL}
     volumes:
       - ./knowledge_base:/app/knowledge_base
     restart: unless-stopped
@@ -16,17 +18,3 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
-
-  # Optional: Add Ollama service if running in Docker
-  ollama:
-    image: ollama/ollama:latest
-    ports:
-      - "11434:11434"
-    volumes:
-      - ollama_data:/root/.ollama
-    restart: unless-stopped
-    environment:
-      - OLLAMA_HOST=0.0.0.0
-
-volumes:
-  ollama_data:
