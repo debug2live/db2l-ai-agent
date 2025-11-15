@@ -1,9 +1,11 @@
-from langchain_community.llms import Ollama
+import os
+from langchain_openai import ChatOpenAI
 from langchain_classic.agents import initialize_agent, AgentType
 from .tools import find_support_expert # Import công cụ từ file tools.py
 
 # --- Cấu hình ---
-AGENT_MODEL = "llama3" # Phải là mô hình thông minh (llama3, gemma:7b, etc.)
+VLLM_API_BASE = os.getenv("VLLM_API_BASE")
+AGENT_MODEL = os.getenv("VLLM_MODEL", "llama3") # Lấy model từ env var, nếu không có thì mặc định là llama3
 
 def clean_agent_response(response_text):
     """Clean up agent response to extract meaningful content"""
@@ -36,11 +38,17 @@ def clean_agent_response(response_text):
 def create_agent_executor():
     """Tạo ra Agent Executor hoàn chỉnh."""
     print("Initializing Agent Coordinator...")
+
+    if not VLLM_API_BASE:
+        raise ValueError("VLLM_API_BASE environment variable is not set.")
     
     # 1. Khởi tạo LLM (Bộ não)
-    llm_agent = Ollama(
-        model=AGENT_MODEL, 
+    llm_agent = ChatOpenAI(
+        openai_api_base=VLLM_API_BASE,
+        openai_api_key="EMPTY", # vLLM không yêu cầu API key
+        model_name=AGENT_MODEL,
         temperature=0.1,
+        max_tokens=1024,
         timeout=30  # 30 second timeout per LLM call
     )
 
